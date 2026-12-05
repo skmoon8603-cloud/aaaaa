@@ -112,6 +112,23 @@ const opt={song:0,diff:1,speed:6,offset:0};
 let best={};
 try{Object.assign(opt,JSON.parse(localStorage.getItem('pt2-opt')||'{}'));best=JSON.parse(localStorage.getItem('pt2-best')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('pt2-opt',JSON.stringify(opt));localStorage.setItem('pt2-best',JSON.stringify(best))}catch(e){}};
+/* 최고 기록 계정 저장: Claude 페이지에서는 계정 DB, 그 외(GitHub Pages 등)는 브라우저 저장소 */
+let bestRef=null,writing=false,pending=false;
+async function pushBest(){
+  if(!bestRef)return;if(writing){pending=true;return}
+  writing=true;try{await bestRef.set(JSON.parse(JSON.stringify(best)))}catch(e){}writing=false;
+  if(pending){pending=false;pushBest()}
+}
+(async()=>{try{
+  if(!window.claude||!window.claude.use)return;
+  const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+  if(!d||!u)return;const id=await u.id();if(!id)return;
+  const ref=d.doc('data/users/'+id+'/best'),snap=await ref.get();
+  const rem=snap.exists?(snap.data()||{}):{};let push=false;
+  for(const k in rem){const r=rem[k];if(r&&typeof r.score==='number'&&(!best[k]||r.score>best[k].score))best[k]={score:r.score,rank:String(r.rank||'').replace(/[^A-Z]/g,'')}}
+  for(const k in best)if(!rem[k]||best[k].score>rem[k].score)push=true;
+  bestRef=ref;save();if(push)pushBest();if(state==='menu')renderMenu();
+}catch(e){}})();
 let song,BEAT,STEP,BAR;
 function setSong(i){song=SONGS[i];BEAT=60/song.bpm;STEP=BEAT/4;BAR=STEP*16;document.documentElement.style.setProperty('--acc',song.col);buildBg()}
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
@@ -280,7 +297,7 @@ function finish(failed){
   const acc=accSum/notes.length*100;
   const rank=failed?'F':acc>=95?'S':acc>=90?'A':acc>=80?'B':acc>=70?'C':'D';
   const k=bestKey(song,opt.diff),prev=best[k],rec=!prev||score>prev.score;
-  if(rec&&score>0){best[k]={score,rank};save()}
+  if(rec&&score>0){best[k]={score,rank};save();pushBest()}
   $('r-song').textContent=song.name+' · '+DIFFS[opt.diff];
   $('r-rank').textContent=rank;$('r-rank').style.setProperty('--rc',RANKC[rank]);
   const tags=[];
@@ -291,7 +308,7 @@ function finish(failed){
   if(rec&&score>0)tags.push('<span class="tag rec">NEW RECORD</span>');
   $('r-tags').innerHTML=tags.join('');
   $('r-score').textContent=score.toLocaleString();
-  $('r-tab').innerHTML=[['정확도',acc.toFixed(2)+'%'],['최대 콤보',maxCombo],['PERFECT',cnt.PERFECT],['GREAT',cnt.GREAT],['GOOD',cnt.GOOD],['MISS',cnt.MISS]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  $('r-tab').innerHTML=[['최고 기록',(best[k]?best[k].score:0).toLocaleString()],['정확도',acc.toFixed(2)+'%'],['최대 콤보',maxCombo],['PERFECT',cnt.PERFECT],['GREAT',cnt.GREAT],['GOOD',cnt.GOOD],['MISS',cnt.MISS]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
   $('result').classList.remove('hide');
 }
 
