@@ -120,6 +120,7 @@ async function pushBest(){
   if(pending){pending=false;pushBest()}
 }
 (async()=>{try{
+  for(let i=0;i<50&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,200));
   if(!window.claude||!window.claude.use)return;
   const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
   if(!d||!u)return;const id=await u.id();if(!id)return;
