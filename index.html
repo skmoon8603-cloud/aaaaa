@@ -83,7 +83,6 @@ table.res td:last-child{text-align:right;font-weight:700}
   <div class="rs-song" id="r-song"></div>
   <div class="rank" id="r-rank"></div>
   <div class="tags" id="r-tags"></div>
-  <div class="score" id="r-score"></div>
   <table class="res"><tbody id="r-tab"></tbody></table>
   <div class="row"><button class="btn go" id="retry">RETRY</button><button class="btn" id="back">곡 선택</button></div>
 </div></div>
@@ -126,6 +125,9 @@ try{Object.assign(opt,JSON.parse(localStorage.getItem('pt2-opt')||'{}'));best=JS
 opt.diff=1;/* 난이도는 보통 하나로 고정 */
 const save=()=>{try{localStorage.setItem('pt2-opt',JSON.stringify(opt));localStorage.setItem('pt2-best',JSON.stringify(best))}catch(e){}};
 /* 최고 기록 계정 저장: Claude 페이지에서는 계정 DB, 그 외(GitHub Pages 등)는 브라우저 저장소 */
+/* 점수 없이 등급만: S > A > B > C > D > F, 같은 등급이면 MISS가 적은 쪽 */
+const rankV=r=>{const i='SABCDF'.indexOf(r);return i<0||!r?9:i};
+const better=(a,b)=>!!a&&rankV(a.rank)<9&&(!b||rankV(b.rank)>=9||rankV(a.rank)<rankV(b.rank)||(a.rank===b.rank&&(a.miss??1e9)<(b.miss??1e9)));
 let bestRef=null,writing=false,pending=false;
 async function pushBest(){
   if(!bestRef)return;if(writing){pending=true;return}
@@ -139,8 +141,8 @@ async function pushBest(){
   if(!d||!u)return;const id=await u.id();if(!id)return;
   const ref=d.doc('data/users/'+id+'/best'),snap=await ref.get();
   const rem=snap.exists?(snap.data()||{}):{};let push=false;
-  for(const k in rem){const r=rem[k];if(r&&typeof r.score==='number'&&(!best[k]||r.score>best[k].score))best[k]={score:r.score,rank:String(r.rank||'').replace(/[^A-Z]/g,'')}}
-  for(const k in best)if(!rem[k]||best[k].score>rem[k].score)push=true;
+  for(const k in rem){const r=rem[k];if(r&&typeof r.rank==='string'&&rankV(r.rank)<9&&better({rank:r.rank,miss:+r.miss||0},best[k]))best[k]={rank:r.rank,miss:+r.miss||0}}
+  for(const k in best)if(better(best[k],rem[k]))push=true;
   bestRef=ref;save();if(push)pushBest();if(state==='menu')renderMenu();
 }catch(e){}})();
 let song,BEAT,STEP,BAR;
@@ -191,7 +193,7 @@ function tileCount(i){
 }
 function renderMenu(){
   $('songs').innerHTML=SONGS.map((s,i)=>{const b=best[bestKey(s,opt.diff)];
-    return`<button class="card${i===opt.song?' on':''}" data-song="${i}" style="--c:${s.col};--c2:${s.col2}"><span class="eq"><i></i><i></i><i></i></span><span><b>${s.name}</b><small>${s.sub}</small><small class="tc">난이도 · 타일 ${tileCount(i)}개</small></span><span class="best">BEST<strong>${b?b.score.toLocaleString():'-'}</strong>${b?b.rank:''}</span></button>`}).join('');
+    return`<button class="card${i===opt.song?' on':''}" data-song="${i}" style="--c:${s.col};--c2:${s.col2}"><span class="eq"><i></i><i></i><i></i></span><span><b>${s.name}</b><small>${s.sub}</small><small class="tc">난이도 · 타일 ${tileCount(i)}개</small></span><span class="best">BEST<strong>${b&&rankV(b.rank)<9?b.rank:'-'}</strong></span></button>`}).join('');
   $('o-speed').textContent=opt.speed.toFixed(1);
   $('o-offset').textContent=(opt.offset>0?'+':'')+opt.offset+'ms';
 }
@@ -339,18 +341,17 @@ function finish(failed){
   state='result';stopAudio();$('pause').classList.add('hide');
   const acc=accSum/notes.length*100;
   const rank=failed?'F':cnt.MISS===0?'S':acc>=95?'A':acc>=90?'B':acc>=80?'C':'D';
-  const k=bestKey(song,opt.diff),prev=best[k],rec=!prev||score>prev.score;
-  if(rec&&score>0){best[k]={score,rank};save();pushBest()}
+  const k=bestKey(song,opt.diff),prev=best[k],cur={rank,miss:cnt.MISS},rec=!failed&&better(cur,prev);
+  if(rec){best[k]=cur;save();pushBest()}
   $('r-song').textContent=song.name+' · 타일 '+notes.length+'개';
   $('r-rank').textContent=rank;$('r-rank').style.setProperty('--rc',RANKC[rank]);
   const tags=[];
   if(failed)tags.push('<span class="tag over">GAME OVER</span>');
   else if(cnt.MISS===0)tags.push('<span class="tag">FULL COMBO</span>');
   else tags.push('<span class="tag">CLEAR</span>');
-  if(rec&&score>0)tags.push('<span class="tag rec">NEW RECORD</span>');
+  if(rec)tags.push('<span class="tag rec">NEW RECORD</span>');
   $('r-tags').innerHTML=tags.join('');
-  $('r-score').textContent=score.toLocaleString();
-  $('r-tab').innerHTML=[['최고 기록',(best[k]?best[k].score:0).toLocaleString()],['정확도',acc.toFixed(2)+'%'],['최대 콤보',maxCombo],['GOOD',cnt.GOOD],['MISS',cnt.MISS]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  $('r-tab').innerHTML=[['최고 등급',best[k]?best[k].rank:'-'],['최대 콤보',maxCombo],['GOOD',cnt.GOOD],['MISS',cnt.MISS]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
   $('result').classList.remove('hide');
 }
 
@@ -386,10 +387,9 @@ function release(n){
 function award(n,j,rc,bonus){
   const g=geo(),c=n.gold?'#ffd23d':song.col;
   n.j=j;n.at=performance.now();cnt[j]++;judged++;combo++;maxCombo=Math.max(maxCombo,combo);accSum+=1;
-  score+=100*(fever?2:1)+Math.min(combo,100)+bonus;
   comboPop=1;beam[n.lane]=1;judgeTxt={j,at:performance.now(),d:0};
   shatter(rc,c);burst(rc.x+rc.w/2,Math.min(rc.y+rc.h,H-10),c,!!n.gold||bonus>0);
-  if(!fever&&combo>=30){fever=true;banner('FEVER  x2','#ffd23d');flashW=.35}
+  if(!fever&&combo>=30){fever=true;banner('FEVER','#ffd23d');flashW=.35}
   if(combo%50===0)banner(combo+' COMBO',song.col);
 }
 function miss(n,lane){
@@ -521,8 +521,6 @@ function draw(){
   const prog=Math.min(1,Math.max(0,t/songEnd));const pg=cx.createLinearGradient(0,0,W,0);pg.addColorStop(0,song.col2);pg.addColorStop(1,song.col);
   cx.fillStyle='rgba(255,255,255,.1)';cx.fillRect(0,0,W,4);cx.fillStyle=pg;cx.fillRect(0,0,W*prog,4);
   for(let i=0;i<3;i++)heart(g.x+24+i*28,18,20,i<lives);
-  glowText(score.toLocaleString(),W/2,48,30,'#fff',song.col);
-  cx.font='700 13px "Noto Sans KR",sans-serif';cx.fillStyle='rgba(255,255,255,.6)';cx.fillText((judged?accSum/judged*100:100).toFixed(2)+'%',W/2,68);
   // 곡 제목, 카운트
   if(t<CI*STEP+.3){
     const a=Math.min(1,(CI*STEP+.3-t)*2);cx.globalAlpha=a;
@@ -537,7 +535,7 @@ function draw(){
     comboPop=Math.max(0,comboPop-.08);
     cx.save();cx.translate(W/2,H*.36);const s=1+comboPop*.25;cx.scale(s,s);
     glowText(combo,0,0,64,fever?`hsl(${(now/6)%360},100%,70%)`:'#fff',fever?'#ffd23d':song.col);
-    cx.font='700 14px "Noto Sans KR",sans-serif';cx.fillStyle=fever?'#ffd23d':'rgba(255,255,255,.6)';cx.fillText(fever?'FEVER x2':'COMBO',0,24);
+    cx.font='700 14px "Noto Sans KR",sans-serif';cx.fillStyle=fever?'#ffd23d':'rgba(255,255,255,.6)';cx.fillText(fever?'FEVER':'COMBO',0,24);
     cx.restore();
   }
   // 판정 글자
