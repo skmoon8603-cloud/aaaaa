@@ -4,4 +4,4 @@
 
 - 곡 9개 (전부 Web Audio로 직접 합성한 퐁크): Midnight Drift, Favela Rush, Ghost Racer, Neon Slide, Cobra Drift, Thunder Lane, Sakura Drift, Inferno, Midnight Funk
 - 조작: 타일이 판정선에 닿을 때 레인 터치 / PC는 D F J K
-- 난이도 EASY / NORMAL / HARD, 목숨 3개, 30콤보부터 FEVER
+- 난이도 선택 없음: 곡마다 채보를 분석해 Lv.1~10 표시, 속도·싱크 자동
