@@ -55,18 +55,14 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
 @keyframes eq{from{height:20%}to{height:100%}}
 </style>
 <button id="pause" class="hide" aria-label="일시정지">II</button>
-<div id="sheet"><div class="sh-in">
-  <div class="sh-top"><b id="sh-name"></b><button class="btn" id="sh-close" aria-label="닫기">✕</button></div>
-  <div class="sh-modes" id="sh-modes"></div>
-</div></div>
 <style>
-#sheet{position:fixed;inset:auto 0 0 0;z-index:5;transform:translateY(105%);transition:transform .25s ease;padding:0 12px 12px}
-#sheet.open{transform:none}
-.sh-in{margin:0 auto;max-width:460px;background:#120820f2;border:2px solid var(--acc);border-radius:20px 20px 16px 16px;padding:16px;box-shadow:0 -10px 40px #000a}
-.sh-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.sh-top b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:24px}
-.sh-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mode{display:flex;flex-direction:column;gap:2px;align-items:center;padding:14px 8px;border-radius:16px;border:2px solid #ffffff26;background:#0a0414;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.item{display:flex;flex-direction:column;gap:8px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 4px 4px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.tab{min-height:48px;border-radius:14px;border:2px solid #ffffff26;background:#0a0414cc;color:var(--dim);font:400 20px "Black Han Sans",sans-serif;cursor:pointer}
+.tab.on{color:#fff;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,#0a0414);box-shadow:0 0 16px color-mix(in srgb,var(--acc) 40%,transparent)}
+.tab:focus-visible{outline:3px solid #fff}
+.mode{display:flex;flex-direction:column;gap:2px;align-items:center;padding:10px 8px;border-radius:16px;border:2px solid #ffffff26;background:#0a0414;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
 .mode b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:34px;line-height:1.1;color:var(--acc)}
 .mode:nth-child(2){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,#0a0414)}
 .mode span{color:var(--dim)}
@@ -80,6 +76,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
 
 <div id="title" class="scr"><div class="wrap">
   <div class="logo">PHONK<br>TILES</div>
+  <div class="tabs" id="tabs"><button class="tab" data-cat="phonk">퐁크</button><button class="tab" data-cat="meme">병맛</button></div>
   <div class="songs" id="songs"></div>
   <div class="hint">아래 네모가 하얗게 빛날 때 그 레인을 터치 · PC는 D F J K<br>빈 레인 터치나 타일 놓치기는 목숨 −1 (목숨 3개)<br>GOOD이 나오면 콤보가 끊겨요 · 30콤보부터 FEVER<br>속도와 싱크는 곡마다 자동으로 맞춰져요<br>곡을 누르고 4줄 / 6줄을 고르면 시작 · 긴 타일은 끝까지 꾹</div>
 </div></div>
@@ -140,6 +137,9 @@ const SONGS=[
  ,{id:'mfunk',name:'Midnight Funk',sub:'브라질리언 카우벨 퐁크',bpm:132,col:'#2affd0',col2:'#ff2ad8',lead:'cowbell',vol:.4,
   rhy:[0,2,4,7,10,12,14],mel:[[81,81,84,81,79,76,79],[81,84,86,88,86,84,81],[77,77,81,77,76,72,76],[76,76,79,83,81,79,76]],
   root:[33,33,29,28],kick:[0,3,6,10],clap:[4,12],b8:[[0,3,0],[3,3,0],[6,4,0],[10,6,1]],hat:'funk'}
+ ,{id:'oiia',cat:'meme',name:'OIIA OIIA',sub:'빙글빙글 고양이',bpm:149.4323,col:'#ffd23d',col2:'#ff3df0',file:'oiia.mp3',grid:0.3907,bars:27,kick:[0,4,8,12],
+  drop:[0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1],
+  charts:{"4":[[0.476,1,1,0],[0.476,2,1,0],[0.906,0,0,0],[1.207,1,0,0],[1.521,0,0,1.24],[3.111,1,1,0],[3.111,3,1,0],[3.646,0,0,0],[4.342,1,0,0],[4.76,0,0,0.962],[6.072,3,1,0],[6.072,0,1,0],[6.49,0,0,0],[6.885,1,1,0],[6.885,0,1,0],[7.279,3,0,0],[7.883,0,0,0],[8.487,3,0,0],[8.893,0,1,0],[8.893,2,1,0],[9.485,3,1,0],[9.485,0,1,0],[10.077,2,0,0],[10.484,1,0,0],[10.89,0,0,0],[11.297,1,0,0],[11.691,3,0,0],[11.993,2,0,0],[12.492,3,0,0],[13.282,2,0,0],[13.584,1,0,0],[14.095,2,0,0],[14.501,0,0,0],[14.896,3,1,0],[14.896,2,1,0],[15.302,0,0,0],[15.697,2,0,0],[16.486,3,1,0],[16.486,2,1,0],[17.09,2,0,0],[17.694,1,0,0],[18.088,3,0,0],[18.39,2,0,0],[18.692,3,0,1.055],[20.097,1,0,0],[20.492,2,0,0],[20.898,3,0,0],[21.304,0,0,0],[21.699,2,0,0],[22.094,1,0,0],[22.5,2,0,0],[22.895,0,0,0],[23.29,2,0,0],[23.591,3,0,0],[24.091,0,0,0],[24.59,1,0,0],[24.892,3,0,0],[25.287,2,0,0],[25.902,0,0,0],[26.494,2,0,0],[26.889,1,0,0],[27.295,2,0,0],[27.597,0,0,0],[28.096,3,0,0],[28.491,1,0,0],[29.106,2,0,0],[29.489,1,0,0],[29.907,3,0,0],[30.395,0,0,0],[30.697,2,0,0.648],[31.695,3,0,0],[32.299,1,0,0],[32.705,2,0,0],[33.297,1,0,0],[33.901,3,0,0],[34.296,1,0,0],[34.702,2,0,0],[35.109,0,0,0],[35.503,1,0,0],[36.095,3,0,0],[36.397,2,0,0],[36.804,0,0,0],[37.291,1,0,0],[37.686,3,0,0],[38.092,1,0,0],[38.696,0,0,0],[39.288,3,0,0],[39.59,0,0,0],[39.903,3,0,0],[40.298,2,0,0],[40.89,1,0,0],[41.285,2,0,0],[41.691,3,0,0],[42.098,0,0,0],[42.493,2,0,1.043],[43.886,3,1,1.0],[43.886,1,1,1.0]],"6":[[0.267,1,0,0],[0.476,2,1,0],[0.476,4,1,0],[0.673,0,0,0],[0.906,5,0,0],[1.207,1,0,0],[1.521,2,0,0],[1.741,1,0,1.02],[3.111,0,1,0],[3.111,4,1,0],[3.379,1,1,0],[3.379,3,1,0],[3.646,0,0,0],[3.936,1,0,0],[4.214,0,0,0],[4.481,1,0,0],[4.76,0,1,0],[4.76,3,1,0],[5.039,2,0,0.683],[6.072,5,1,0],[6.072,2,1,0],[6.49,1,0,0],[6.885,3,1,0],[6.885,4,1,0],[7.279,5,0,0],[7.686,3,1,0],[7.686,0,1,0],[7.883,0,1,0],[7.883,2,1,0],[8.092,3,1,0],[8.092,5,1,0],[8.487,5,1,0],[8.487,0,1,0],[8.696,0,0,0],[8.893,4,1,0],[8.893,1,1,0],[9.288,2,1,0],[9.288,0,1,0],[9.485,0,1,0],[9.485,4,1,0],[9.683,4,1,0],[9.683,3,1,0],[10.077,5,0,0],[10.484,4,1,0],[10.484,2,1,0],[10.693,0,0,0],[10.89,3,1,0],[10.89,5,1,0],[11.088,0,0,0],[11.297,1,0,0],[11.691,5,0,0],[11.993,3,0,0],[12.283,4,0,0],[12.492,5,0,0],[13.282,2,1,0],[13.282,5,1,0],[13.584,5,0,0],[13.886,2,0,0],[14.095,3,1,0],[14.095,0,1,0],[14.501,0,0,0],[14.698,4,0,0],[14.896,0,1,0],[14.896,1,1,0],[15.302,1,0,0],[15.697,3,0,0],[16.289,2,0,0],[16.486,3,1,0],[16.486,4,1,0],[16.684,4,0,0],[16.881,5,0,0],[17.09,3,1,0],[17.09,1,1,0],[17.287,5,0,0],[17.694,3,0,0],[18.088,5,0,0],[18.286,1,0,0],[18.495,4,0,0],[18.692,5,0,0],[18.901,3,0,0.846],[20.097,2,0,0],[20.294,1,0,0],[20.492,3,0,0],[20.898,5,0,0],[21.2,1,0,0],[21.49,4,1,0],[21.49,1,1,0],[21.699,0,1,0],[21.699,1,1,0],[21.896,2,0,0],[22.094,1,0,0],[22.5,5,0,0],[22.698,1,0,0],[22.895,4,0,0],[23.092,2,1,0],[23.092,1,1,0],[23.29,3,1,0],[23.29,5,1,0],[23.591,2,0,0],[24.091,4,0,0],[24.3,0,0,0],[24.59,1,1,0],[24.59,2,1,0],[24.892,4,1,0],[24.892,0,1,0],[25.089,2,0,0],[25.287,4,0,0],[25.704,3,0,0],[25.902,2,0,0],[26.099,0,0,0],[26.297,2,0,0],[26.494,4,0,0],[26.691,2,0,0],[26.889,4,0,0],[27.295,3,0,0],[27.597,1,0,0],[27.887,5,0,0],[28.096,4,0,0],[28.294,2,0,0],[28.491,4,1,0],[28.491,1,1,0],[28.897,0,0,0],[29.292,2,0,0],[29.489,3,0,0],[29.687,5,0,0],[29.907,1,0,0],[30.105,4,0,0],[30.395,3,0,0],[30.697,4,0,0.648],[31.695,5,0,0],[32.102,0,0,0],[32.299,4,0,0],[32.496,3,0,0],[32.705,4,0,0],[33.297,2,0,0],[33.495,0,0,0],[33.692,5,0,0],[33.901,3,0,0],[34.099,0,0,0],[34.296,1,0,0],[34.505,4,0,0],[34.702,2,0,0],[34.9,4,0,0],[35.294,3,0,0],[35.503,1,0,0],[35.701,0,0,0],[36.095,3,0,0],[36.397,4,0,0],[36.804,5,0,0],[37.094,0,0,0],[37.291,1,0,0],[37.686,5,0,0],[38.092,1,0,0],[38.301,2,0,0],[38.499,4,0,0],[38.696,2,0,0],[38.998,4,0,0],[39.288,5,0,0],[39.59,0,0,0],[40.089,4,0,0],[40.298,3,0,0],[40.6,1,0,0],[40.89,3,0,0],[41.285,2,0,0],[41.691,3,0,0],[41.9,0,0,0],[42.098,5,0,0],[42.493,3,0,1.043],[43.886,4,1,1.0],[43.886,3,1,1.0]]}}
 ];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d');
@@ -147,7 +147,7 @@ let W=0,H=0,DPR=1;
 const opt={song:0,diff:1,speed:6,offset:0};
 let best={};
 try{Object.assign(opt,JSON.parse(localStorage.getItem('pt2-opt')||'{}'));best=JSON.parse(localStorage.getItem('pt2-best')||'{}')}catch(e){}
-opt.diff=1;if(opt.mode!==6)opt.mode=4;
+opt.diff=1;if(opt.mode!==6)opt.mode=4;if(opt.cat!=='meme')opt.cat='phonk';
 const save=()=>{try{localStorage.setItem('pt2-opt',JSON.stringify(opt));localStorage.setItem('pt2-best',JSON.stringify(best))}catch(e){}};
 /* 최고 기록 계정 저장: Claude 페이지에서는 계정 DB, 그 외(GitHub Pages 등)는 브라우저 저장소 */
 let bestRef=null,writing=false,pending=false;
@@ -229,21 +229,20 @@ function songStats(i,m){
   }catch(e){}
   [song,BARS,BEAT,STEP,BAR,LANES]=keep;return stCache[ck]=r;
 }
+const catOf=s=>s.cat||'phonk';
 function renderMenu(){
-  $('songs').innerHTML=SONGS.map((s,i)=>{const b=best[bestKey(s,4)];
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.cat===opt.cat));
+  $('songs').innerHTML=SONGS.map((s,i)=>{if(catOf(s)!==opt.cat)return'';const b=best[bestKey(s,4)];
     const b6=best[bestKey(s,6)];
-    return`<button class="card${i===opt.song?' on':''}" data-song="${i}" style="--c:${s.col};--c2:${s.col2}"><span class="eq"><i></i><i></i><i></i></span><span><b>${s.name}</b><small>${s.sub} · BPM ${Math.round(s.bpm)}</small><small class="tc">4줄 Lv.${songStats(i,4).lv} · 6줄 Lv.${songStats(i,6).lv}</small></span><span class="best">BEST<strong>${b?b.rank:'-'} / ${b6?b6.rank:'-'}</strong>4줄 / 6줄</span></button>`}).join('');
+    const modes=i===opt.song?`<div class="modes" style="--acc:${s.col}">${[4,6].map(m=>{const st=songStats(i,m),bb=best[bestKey(s,m)];return`<button class="mode" data-mode="${m}"><b>${m}줄</b><span>Lv.${st.lv} ${st.word} · 타일 ${st.n}개</span><span>BEST ${bb?bb.rank+' · '+bb.score.toLocaleString():'-'}</span></button>`}).join('')}</div>`:'';
+    return`<div class="item"><button class="card${i===opt.song?' on':''}" data-song="${i}" style="--c:${s.col};--c2:${s.col2}"><span class="eq"><i></i><i></i><i></i></span><span><b>${s.name}</b><small>${s.sub} · BPM ${Math.round(s.bpm)}</small><small class="tc">4줄 Lv.${songStats(i,4).lv} · 6줄 Lv.${songStats(i,6).lv}</small></span><span class="best">BEST<strong>${b?b.rank:'-'} / ${b6?b6.rank:'-'}</strong>4줄 / 6줄</span></button>${modes}</div>`}).join('');
 }
-$('songs').addEventListener('click',e=>{const b=e.target.closest('[data-song]');if(!b)return;opt.song=+b.dataset.song;save();setSong(opt.song);renderMenu();openSheet()});
-function openSheet(){
-  const s=song,i=opt.song;
-  $('sh-name').textContent=s.name;
-  $('sh-modes').innerHTML=[4,6].map(m=>{const st=songStats(i,m),b=best[bestKey(s,m)];
-    return`<button class="mode" data-mode="${m}"><b>${m}줄</b><span>Lv.${st.lv} ${st.word}</span><span>타일 ${st.n}개</span><span>BEST ${b?b.rank+' · '+b.score.toLocaleString():'-'}</span></button>`}).join('');
-  $('sheet').classList.add('open');
-}
-$('sh-modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;opt.mode=+b.dataset.mode;save();$('sheet').classList.remove('open');start()});
-$('sh-close').addEventListener('click',()=>$('sheet').classList.remove('open'));
+$('songs').addEventListener('click',e=>{
+  const m=e.target.closest('[data-mode]');if(m){opt.mode=+m.dataset.mode;save();start();return}
+  const b=e.target.closest('[data-song]');if(!b)return;opt.song=+b.dataset.song;save();setSong(opt.song);renderMenu();
+  const it=$('songs').querySelector('.card.on');if(it)it.parentElement.scrollIntoView({block:'nearest',behavior:'smooth'});
+});
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('[data-cat]');if(!t||t.dataset.cat===opt.cat)return;opt.cat=t.dataset.cat;const f=SONGS.findIndex(s=>catOf(s)===opt.cat);if(f>=0){opt.song=f;setSong(f)}save();renderMenu()});
 
 
 /* ---------- 곡 구조 ---------- */
@@ -252,7 +251,7 @@ const isDrop=s=>s==='drop'||s==='drop2';
 
 /* ---------- 채보: 리드 멜로디에 맞춰 생성 ---------- */
 function makeChart(d){
-  if(song.file){const AS=CI*STEP-song.grid;return song.charts[d].map(n=>({t:n[0]+AS,lane:n[1],gold:!!n[2],j:null,len:BEAT}))}
+  if(song.file){const AS=CI*STEP-song.grid;return song.charts[LANES].map(n=>({t:n[0]+AS,lane:n[1],gold:!!n[2],dur:n[3]||0,j:null}))}
   const S=song,r=rng(4242+d*99+S.bpm),raw=[];
   for(let bar=0;bar<BARS;bar++){
     const s=sec(bar),m=S.mel[bar%4];
