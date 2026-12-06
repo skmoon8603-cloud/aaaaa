@@ -229,8 +229,10 @@ function songStats(i,m){
     const ch=makeChart(chartD(m)),ts=[...new Set(ch.map(n=>+n.t.toFixed(4)))].sort((a,b)=>a-b);
     const gaps=ts.slice(1).map((t,k)=>t-ts[k]).sort((a,b)=>a-b),med=gaps[gaps.length>>1],min=gaps[0];
     const nps=ch.length/(ts[ts.length-1]-ts[0]);
-    const lv=Math.max(1,Math.min(10,Math.round((nps-2.8)*4+(min<.15?2:0)+(S.bpm-130)/15+1+(m===6?2:0))));
-    r={n:ch.length,lv,word:lv<=3?'쉬움':lv<=6?'보통':lv<=8?'어려움':'극악',speed:Math.max(4,Math.min(8,1.6/med))};
+    /* 초당 타일 수, 가장 빠른 간격, BPM, 줄 수, 곡 길이(체력)를 합쳐 Lv.1~30 */
+    const raw=(nps-2.8)*4+(min<.15?2:0)+(S.bpm-130)/15+1+(m===6?2:0)+Math.max(0,(ts[ts.length-1]-ts[0]-50)/12);
+    const lv=Math.max(1,Math.min(30,Math.round(raw*1.25+1)));
+    r={n:ch.length,lv,word:lv<=6?'쉬움':lv<=13?'보통':lv<=20?'어려움':lv<=26?'극악':'지옥',speed:Math.max(4,Math.min(8,1.6/med))};
   }catch(e){}
   [song,BARS,BEAT,STEP,BAR,LANES]=keep;return stCache[ck]=r;
 }
