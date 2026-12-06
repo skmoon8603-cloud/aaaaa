@@ -108,7 +108,7 @@ const CI=16;let BARS=24,LANES=4;
 const KEYMAP={4:{KeyD:0,KeyF:1,KeyJ:2,KeyK:3},6:{KeyS:0,KeyD:1,KeyF:2,KeyJ:3,KeyK:4,KeyL:5}},KEYLBL={4:'DFJK',6:'SDFJKL'};
 const chartD=m=>m===6?2:1;/* 6줄은 더 촘촘한 채보 */
 const DIFFS=['EASY','NORMAL','HARD'];
-const WIN0={P:.06,G:.12,E:.2,L:.15};/* E: 선 닿기 전 / L: 지난 뒤. 이 구간 동안 패드가 빛남 */
+const WIN0={P:.07,G:.14,E:.22,L:.17};/* E: 선 닿기 전 / L: 지난 뒤. 이 구간 동안 패드가 빛남 */
 /* 느린 곡(타일이 천천히 내려옴)은 타이밍 보기가 어려워서 판정 폭을 조금 넓힘. 최대 1.3배 */
 let WIN={...WIN0};
 const SONGS=[
