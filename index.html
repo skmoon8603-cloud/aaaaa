@@ -450,7 +450,7 @@ const RANKC={'S+':'#fff27a',S:'#ffd23d',A:'#ff2a55',B:'#2ad8ff',C:'#18f0a0',D:'#
 function finish(failed){
   state='result';stopAudio();$('pause').classList.add('hide');
   /* 등급 = 간 곳까지의 정확도 × 진행도 보정. 반만 가고 전부 PERFECT면 82.5 → B(A 바로 아래) */
-  const prog=judged/notes.length,acc=judged?accSum/judged*100:0,comb=acc*(.65+.35*prog);
+  const prog=Math.min(1,judged/notes.length),acc=judged?accSum/judged*100:0,comb=acc*(.65+.35*prog);
   const rank=!failed&&cnt.PERFECT===notes.length?'S+':comb>=95?'S':comb>=85?'A':comb>=70?'B':comb>=50?'C':'D';
   const k=bestKey(song,LANES),prev=best[k],rec=!opt.prac&&(!prev||score>prev.score);
   if(rec&&score>0){best[k]={score,rank};save();pushBest()}
@@ -509,7 +509,7 @@ function award(n,j,rc,bonus,d){
 function miss(n,lane){
   if(n){n.j='MISS';n.at=performance.now()}
   const now=performance.now();
-  cnt.MISS++;judged++;combo=0;shake=12;flashR=.55;judgeTxt={j:'MISS',at:now,d:0};fever=false;
+  cnt.MISS++;if(n)judged++;combo=0;shake=12;flashR=.55;judgeTxt={j:'MISS',at:now,d:0};fever=false;
   if(actx)sfx(160,'sawtooth',.25,.12);
   if(opt.prac)return;
   lives--;
