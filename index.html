@@ -652,7 +652,7 @@ function draw(){
   cx.textAlign='center';
   const prog=Math.min(1,Math.max(0,t/songEnd));const pg=cx.createLinearGradient(0,0,W,0);pg.addColorStop(0,song.col2);pg.addColorStop(1,song.col);
   cx.fillStyle='rgba(255,255,255,.1)';cx.fillRect(0,0,W,4);cx.fillStyle=pg;cx.fillRect(0,0,W*prog,4);
-  if(opt.prac){heart(g.x+24,18,20,true);cx.textAlign='left';cx.font='700 18px "Noto Sans KR",sans-serif';cx.fillStyle='#18f0a0';cx.fillText('∞ '+L().prac,g.x+40,34)}
+  if(opt.prac){heart(g.x+24,18,20,true);cx.textAlign='left';cx.font='700 18px "Noto Sans KR",sans-serif';cx.fillStyle='#18f0a0';cx.fillText('∞ '+L().prac,g.x+40,34);cx.textAlign='center'}
   else for(let i=0;i<3;i++)heart(g.x+24+i*28,18,20,i<lives);
   glowText(score.toLocaleString(),W/2,48,30,'#fff',song.col);
   cx.font='700 13px "Noto Sans KR",sans-serif';cx.fillStyle='rgba(255,255,255,.6)';cx.fillText((judged?accSum/judged*100:100).toFixed(2)+'%',W/2,68);
