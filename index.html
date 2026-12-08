@@ -565,7 +565,7 @@ async function start(){
 }
 function pauseGame(){if(state!=='play')return;pauseT=songTime();state='pause';try{actx.suspend()}catch(e){}$('pause').classList.add('hide');$('pmenu').classList.remove('hide')}
 async function resumeGame(){if(state!=='pause')return;$('pmenu').classList.add('hide');try{await actx.resume()}catch(e){}clkOff=null;pauseT=null;state='play';$('pause').classList.remove('hide')}
-function toMenu(){clearTimeout(failTimer);state='menu';showGear(true);LANES=opt.mode||4;$('pmenu').classList.add('hide');stopAudio();$('pause').classList.add('hide');$('result').classList.add('hide');$('title').classList.remove('hide');renderMenu()}
+function toMenu(){if(newBuild){location.reload();return}clearTimeout(failTimer);state='menu';showGear(true);LANES=opt.mode||4;$('pmenu').classList.add('hide');stopAudio();$('pause').classList.add('hide');$('result').classList.add('hide');$('title').classList.remove('hide');renderMenu()}
 const RANKC={'S+':'#fff27a',S:'#ffd23d',A:'#ff2a55',B:'#2ad8ff',C:'#18f0a0',D:'#b8a6c8',F:'#6a5a7a'};
 function finish(failed){
   state='result';stopAudio();$('pause').classList.add('hide');
@@ -862,6 +862,18 @@ function loop(){
   draw();requestAnimationFrame(loop);
 }
 setSong(opt.song);resize();renderMenu();applyLang();
+/* ---------- 자동 업데이트: 새 버전이 올라오면 게임 중이 아닐 때 새로고침 ---------- */
+const BUILD='b1796721880';let newBuild=false;
+async function checkBuild(){
+  try{
+    const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)newBuild=true;
+  }catch(e){}
+  if(newBuild&&(state==='menu'||state==='result'))location.reload();
+}
+setInterval(checkBuild,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkBuild()});
+setTimeout(checkBuild,5000);
 requestAnimationFrame(loop);
 }
 </script>
