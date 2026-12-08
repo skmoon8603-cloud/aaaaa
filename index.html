@@ -96,7 +96,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
 
 <div id="title" class="scr"><div class="wrap">
   <div class="logo">PHONK<br>TILES</div>
-  <div class="tabs" id="tabs"><button class="tab" data-cat="phonk">Phonk</button><button class="tab" data-cat="meme">Meme</button></div>
+  <div class="tabs" id="tabs"><button class="tab" data-cat="phonk">Drift</button><button class="tab" data-cat="meme">Meme</button></div>
   <div class="songs" id="songs"></div>
   <div class="hint" id="hint"></div>
 </div></div>
@@ -195,16 +195,16 @@ async function pushBest(){
 let song,BEAT,STEP,BAR;
 /* ---------- 언어 (기본 영어) ---------- */
 const T={
- en:{prog:'Progress',prac:'Practice',inf:'∞ lives',phonk:'Phonk',meme:'Meme',lanes:n=>n+' Lanes',tiles:n=>n+' tiles',len:'Length',sec:n=>n+'s',resume:'Resume',quit:'Quit to menu',back:'Songs',loading:'Loading…',loadFail:"Couldn't load the song file. Please try again.",best:'Best',acc:'Accuracy',maxc:'Max combo',settings:'Settings',lang:'Language',fx:'Effects',on:'On',off:'Off',close:'Close',pause:'Pause',
+ en:{prog:'Progress',prac:'Practice',inf:'∞ lives',phonk:'Drift',meme:'Meme',lanes:n=>n+' Lanes',tiles:n=>n+' tiles',len:'Length',sec:n=>n+'s',resume:'Resume',quit:'Quit to menu',back:'Songs',loading:'Loading…',loadFail:"Couldn't load the song file. Please try again.",best:'Best',acc:'Accuracy',maxc:'Max combo',settings:'Settings',lang:'Language',fx:'Effects',on:'On',off:'Off',close:'Close',pause:'Pause',
   words:['Easy','Normal','Hard','Insane','Hell','Impossible'],
   hint:['Tap a lane as its tile reaches the line · PC: D F J K (6 lanes: S D F J K L)','Tapping an empty lane or missing a tile costs a life (3 lives)','A GOOD breaks your combo · FEVER from 30 combo','Speed and sync are set automatically for each song','Pick a song, then 4 or 6 lanes to start · Hold long tiles to the end']},
- ko:{prog:'진행도',prac:'연습',inf:'목숨 무한',phonk:'퐁크',meme:'병맛',lanes:n=>n+'줄',tiles:n=>'타일 '+n+'개',len:'길이',sec:n=>n+'초',resume:'계속하기',quit:'메뉴로 나가기',back:'곡 선택',loading:'로딩 중…',loadFail:'곡 파일을 불러오지 못했어요. 다시 시도해 주세요.',best:'최고 기록',acc:'정확도',maxc:'최대 콤보',settings:'설정',lang:'언어',fx:'이펙트',on:'켜기',off:'끄기',close:'닫기',pause:'일시정지',
+ ko:{prog:'진행도',prac:'연습',inf:'목숨 무한',phonk:'드리프트',meme:'밈',lanes:n=>n+'줄',tiles:n=>'타일 '+n+'개',len:'길이',sec:n=>n+'초',resume:'계속하기',quit:'메뉴로 나가기',back:'곡 선택',loading:'로딩 중…',loadFail:'곡 파일을 불러오지 못했어요. 다시 시도해 주세요.',best:'최고 기록',acc:'정확도',maxc:'최대 콤보',settings:'설정',lang:'언어',fx:'이펙트',on:'켜기',off:'끄기',close:'닫기',pause:'일시정지',
   words:['쉬움','보통','어려움','극악','지옥','불가능'],
   hint:['타일이 선에 닿을 때 그 레인을 터치 · PC는 D F J K (6줄은 S D F J K L)','빈 레인 터치나 타일 놓치기는 목숨 −1 (목숨 3개)','GOOD이 나오면 콤보가 끊겨요 · 30콤보부터 FEVER','속도와 싱크는 곡마다 자동으로 맞춰져요','곡을 누르고 4줄 / 6줄을 고르면 시작 · 긴 타일은 끝까지 꾹']},
- zh:{prog:'进度',prac:'练习',inf:'无限生命',phonk:'冯克',meme:'沙雕',lanes:n=>n+'轨',tiles:n=>n+'个方块',len:'时长',sec:n=>n+'秒',resume:'继续',quit:'返回菜单',back:'选歌',loading:'加载中…',loadFail:'歌曲文件加载失败，请重试。',best:'最高纪录',acc:'准确率',maxc:'最大连击',settings:'设置',lang:'语言',fx:'特效',on:'开',off:'关',close:'关闭',pause:'暂停',
+ zh:{prog:'进度',prac:'练习',inf:'无限生命',phonk:'漂移',meme:'梗曲',lanes:n=>n+'轨',tiles:n=>n+'个方块',len:'时长',sec:n=>n+'秒',resume:'继续',quit:'返回菜单',back:'选歌',loading:'加载中…',loadFail:'歌曲文件加载失败，请重试。',best:'最高纪录',acc:'准确率',maxc:'最大连击',settings:'设置',lang:'语言',fx:'特效',on:'开',off:'关',close:'关闭',pause:'暂停',
   words:['简单','普通','困难','极难','地狱','不可能'],
   hint:['方块碰到判定线时点击该轨道 · 电脑：D F J K（6轨：S D F J K L）','点空轨道或漏掉方块会扣1条命（共3条）','出现GOOD会断连击 · 30连击起进入FEVER','速度和同步会按每首歌自动调整','选歌后选择4轨或6轨即可开始 · 长条要一直按到底']},
- ja:{prog:'進行度',prac:'練習',inf:'ライフ無限',phonk:'フォンク',meme:'ネタ曲',lanes:n=>n+'レーン',tiles:n=>'ノーツ'+n+'個',len:'長さ',sec:n=>n+'秒',resume:'再開',quit:'メニューへ',back:'曲選択',loading:'読み込み中…',loadFail:'曲ファイルを読み込めませんでした。もう一度お試しください。',best:'ベスト',acc:'精度',maxc:'最大コンボ',settings:'設定',lang:'言語',fx:'エフェクト',on:'オン',off:'オフ',close:'閉じる',pause:'一時停止',
+ ja:{prog:'進行度',prac:'練習',inf:'ライフ無限',phonk:'ドリフト',meme:'ミーム',lanes:n=>n+'レーン',tiles:n=>'ノーツ'+n+'個',len:'長さ',sec:n=>n+'秒',resume:'再開',quit:'メニューへ',back:'曲選択',loading:'読み込み中…',loadFail:'曲ファイルを読み込めませんでした。もう一度お試しください。',best:'ベスト',acc:'精度',maxc:'最大コンボ',settings:'設定',lang:'言語',fx:'エフェクト',on:'オン',off:'オフ',close:'閉じる',pause:'一時停止',
   words:['かんたん','ふつう','むずかしい','激ムズ','地獄','不可能']
   ,hint:['ノーツがラインに重なった瞬間にタップ · PC：D F J K（6レーン：S D F J K L）','空のレーンをタップ、またはノーツを逃すとライフ−1（ライフ3）','GOODが出るとコンボが途切れます · 30コンボからFEVER','スピードと同期は曲ごとに自動で調整','曲を選んで4レーン／6レーンを選ぶとスタート · ロングノーツは最後まで長押し']}
 };
